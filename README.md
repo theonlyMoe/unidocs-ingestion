@@ -6,9 +6,9 @@ study plans, and course syllabi) for Retrieval-Augmented Generation (RAG).
 The service uploads, validates, stores, and chunks PDF and TXT files. Each
 project has its own folder, so documents from different topics never mix.
  
-**Current status (M3):** upload, validation, and chunking work and are covered
-by a Postman collection.
- 
+**Current status (M4):** the project is complete. Upload, validation, and
+chunking work and are covered by a Postman collection.
+
 ## Requirements
  
 - Python 3.10
