@@ -34,12 +34,13 @@ On macOS or Linux, use `cp` instead of `copy`.
 
 ## Run
 
+From the `src` folder:
+
 ```bash
-cd src
 uvicorn main:app --reload
 ```
 
-- Welcome endpoint: http://127.0.0.1:8000/welcome
+- Welcome endpoint: http://127.0.0.1:8000/api/v1/welcome
 - API docs (Swagger UI): http://127.0.0.1:8000/docs
 
 ## Project Structure
