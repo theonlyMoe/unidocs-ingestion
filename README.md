@@ -56,11 +56,11 @@ uvicorn main:app --reload
 
 ## M1 Reflection
 
-- **What I did:**I created the GitHub repository, set up a Python 3.10 Conda
+- **What I did:** I created the GitHub repository, set up a Python 3.10 Conda
   environment, organized the project folders, and ran my first FastAPI endpoint.
-- **What I learned:**I learned why isolated environments matter. VS Code ran my
+- **What I learned:** I learned why isolated environments matter. VS Code ran my
   file with Python 3.15 instead of my project environment, so I learned to check
   the active environment first. I also learned that Uvicorn runs the app, not
   the Python file itself.
-- **What I will improve:**I will move the welcome endpoint into the routes
+- **What I will improve:** I will move the welcome endpoint into the routes
   folder and read the app name and version from a .env file.
