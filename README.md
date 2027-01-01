@@ -6,7 +6,7 @@ study plans, and course syllabi) for Retrieval-Augmented Generation (RAG).
 The finished service will upload, validate, store, and chunk PDF and TXT files
 in a separate workspace for each project.
 
-**Current status (M1):** project structure, environment, and welcome endpoint.
+**Current status (M2):** settings loaded from `.env` and a versioned welcome endpoint.
 
 ## Requirements
 
@@ -23,6 +23,14 @@ conda create -n unidocs python=3.10
 conda activate unidocs
 pip install -r src/requirements.txt
 ```
+Create your local settings file inside `src`:
+
+```bash
+cd src
+copy .env.example .env
+```
+
+On macOS or Linux, use `cp` instead of `copy`.
 
 ## Run
 
