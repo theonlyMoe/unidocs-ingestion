@@ -1,0 +1,1013 @@
+{
+  "info": {
+    "name": "UniDocs Ingestion Service",
+    "description": "Success and failure tests for the welcome, upload, and process endpoints. Run the folders in order, because the process tests use files from the upload tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "project_id",
+      "value": "postman-tests"
+    },
+    {
+      "key": "sample_file_id",
+      "value": ""
+    },
+    {
+      "key": "arabic_file_id",
+      "value": ""
+    },
+    {
+      "key": "damaged_file_id",
+      "value": ""
+    },
+    {
+      "key": "large_pdf_file_id",
+      "value": ""
+    },
+    {
+      "key": "small_chunk_count",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Welcome",
+      "item": [
+        {
+          "name": "Welcome returns app details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response has the app name and version\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.all.keys(\"app_name\", \"app_version\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/welcome",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "welcome"
+              ]
+            },
+            "description": "Checks FR1."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Upload - success",
+      "item": [
+        {
+          "name": "Upload a PDF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Signal is file_upload_success\", function () {",
+                  "    pm.expect(pm.response.json().signal).to.eql(\"file_upload_success\");",
+                  "});",
+                  "pm.collectionVariables.set(\"sample_file_id\", pm.response.json().file_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "sample.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/data/upload/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "upload",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks FR2 and FR6."
+          }
+        },
+        {
+          "name": "Upload the same PDF again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"File ID is different from the first upload\", function () {",
+                  "    pm.expect(pm.response.json().file_id).to.not.eql(pm.collectionVariables.get(\"sample_file_id\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "sample.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/data/upload/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "upload",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks FR5. The second copy must get a different ID."
+          }
+        },
+        {
+          "name": "Upload an Arabic TXT file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Signal is file_upload_success\", function () {",
+                  "    pm.expect(pm.response.json().signal).to.eql(\"file_upload_success\");",
+                  "});",
+                  "pm.collectionVariables.set(\"arabic_file_id\", pm.response.json().file_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "arabic.txt"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/data/upload/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "upload",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks that TXT files are accepted."
+          }
+        },
+        {
+          "name": "Upload a damaged PDF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.collectionVariables.set(\"damaged_file_id\", pm.response.json().file_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "damaged.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/data/upload/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "upload",
+                "{{project_id}}"
+              ]
+            },
+            "description": "The upload accepts it by type. The process test finds that it has no text."
+          }
+        },
+        {
+          "name": "Upload a 5 MB PDF",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.collectionVariables.set(\"large_pdf_file_id\", pm.response.json().file_id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "5mb.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/data/upload/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "upload",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Prepares the file for the performance test."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Upload - failure",
+      "item": [
+        {
+          "name": "Reject an image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Signal is file_type_not_supported\", function () {",
+                  "    pm.expect(pm.response.json().signal).to.eql(\"file_type_not_supported\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "image.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/data/upload/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "upload",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks FR3."
+          }
+        },
+        {
+          "name": "Reject an empty file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Signal is file_empty\", function () {",
+                  "    pm.expect(pm.response.json().signal).to.eql(\"file_empty\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "empty.txt"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/data/upload/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "upload",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks FR4."
+          }
+        },
+        {
+          "name": "Reject a file over 10 MB",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Signal is file_too_large\", function () {",
+                  "    pm.expect(pm.response.json().signal).to.eql(\"file_too_large\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "too_large.txt"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/data/upload/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "upload",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks FR4."
+          }
+        },
+        {
+          "name": "Reject an invalid project ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "sample.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/data/upload/bad.project.id",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "upload",
+                "bad.project.id"
+              ]
+            },
+            "description": "Only letters, numbers, hyphens, and underscores are allowed."
+          }
+        },
+        {
+          "name": "Reject a request with no file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": []
+            },
+            "url": {
+              "raw": "{{base_url}}/data/upload/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "upload",
+                "{{project_id}}"
+              ]
+            },
+            "description": "The file field is required."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Process - success",
+      "item": [
+        {
+          "name": "Split a PDF with chunk size 300",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Signal is processing_success\", function () {",
+                  "    pm.expect(pm.response.json().signal).to.eql(\"processing_success\");",
+                  "});",
+                  "pm.test(\"Every chunk has order, text, and metadata\", function () {",
+                  "    pm.response.json().chunks.forEach(function (chunk) {",
+                  "        pm.expect(chunk).to.have.all.keys(\"order\", \"text\", \"metadata\");",
+                  "    });",
+                  "});",
+                  "pm.collectionVariables.set(\"small_chunk_count\", pm.response.json().chunk_count);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_id\": \"{{sample_file_id}}\",\n  \"chunk_size\": 300,\n  \"chunk_overlap\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/data/process/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "process",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks FR7 and FR8."
+          }
+        },
+        {
+          "name": "Split the same PDF with chunk size 1000",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Larger chunks give a smaller count\", function () {",
+                  "    const smallChunkCount = Number(pm.collectionVariables.get(\"small_chunk_count\"));",
+                  "    pm.expect(pm.response.json().chunk_count).to.be.below(smallChunkCount);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_id\": \"{{sample_file_id}}\",\n  \"chunk_size\": 1000,\n  \"chunk_overlap\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/data/process/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "process",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks FR7. Larger chunks must give a smaller count."
+          }
+        },
+        {
+          "name": "Split an Arabic file with default settings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Arabic text is readable\", function () {",
+                  "    pm.expect(pm.response.json().chunks[0].text).to.include(\"المستندات\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_id\": \"{{arabic_file_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/data/process/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "process",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Uses the chunk size and overlap from .env."
+          }
+        },
+        {
+          "name": "Split a 5 MB PDF in under 10 seconds",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response time is under 10 seconds\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(10000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_id\": \"{{large_pdf_file_id}}\",\n  \"chunk_size\": 500,\n  \"chunk_overlap\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/data/process/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "process",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks NFR6."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Process - failure",
+      "item": [
+        {
+          "name": "Reject a negative chunk size",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_id\": \"{{sample_file_id}}\",\n  \"chunk_size\": -5,\n  \"chunk_overlap\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/data/process/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "process",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks FR10."
+          }
+        },
+        {
+          "name": "Reject an overlap equal to the chunk size",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"Signal is invalid_chunk_settings\", function () {",
+                  "    pm.expect(pm.response.json().signal).to.eql(\"invalid_chunk_settings\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_id\": \"{{sample_file_id}}\",\n  \"chunk_size\": 100,\n  \"chunk_overlap\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/data/process/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "process",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks FR10."
+          }
+        },
+        {
+          "name": "Report a missing project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Signal is project_not_found\", function () {",
+                  "    pm.expect(pm.response.json().signal).to.eql(\"project_not_found\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_id\": \"{{sample_file_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/data/process/missing-project",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "process",
+                "missing-project"
+              ]
+            },
+            "description": "Checks FR9."
+          }
+        },
+        {
+          "name": "Report a missing file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Signal is file_not_found\", function () {",
+                  "    pm.expect(pm.response.json().signal).to.eql(\"file_not_found\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_id\": \"missing.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/data/process/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "process",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Checks FR9."
+          }
+        },
+        {
+          "name": "Report a PDF with no readable text",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"Signal is no_readable_text\", function () {",
+                  "    pm.expect(pm.response.json().signal).to.eql(\"no_readable_text\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"file_id\": \"{{damaged_file_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/data/process/{{project_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "data",
+                "process",
+                "{{project_id}}"
+              ]
+            },
+            "description": "Uses the damaged PDF."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Resilience",
+      "item": [
+        {
+          "name": "Server still works after the failed requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/welcome",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "welcome"
+              ]
+            },
+            "description": "Checks NFR5."
+          }
+        }
+      ]
+    }
+  ]
+}
